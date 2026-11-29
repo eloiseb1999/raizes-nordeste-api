@@ -1,0 +1,74 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 150
+skinparam ArrowColor #444444
+skinparam sequenceParticipant {
+  BackgroundColor White
+  BorderColor #444444
+}
+skinparam database {
+  BackgroundColor White
+  BorderColor #444444
+}
+skinparam sequenceGroup {
+  BorderColor #888888
+}
+skinparam sequenceDivider {
+  BackgroundColor #F4F4F4
+  BorderColor #888888
+}
+skinparam maxMessageSize 220
+
+participant "Cliente / Atendente" as Ator
+participant "API\n(Controller)" as API
+participant "Aplicação\n(Service)" as App
+database "Banco" as DB
+participant "PagamentoGateway\n(mock)" as GW
+
+== Realizar pedido ==
+
+Ator -> API : POST /pedidos\n(canalPedido, unidadeId, itens, formaPagamento)
+API -> API : valida token, perfil e campos
+API -> App : criarPedido(dados)
+App -> DB : busca unidade e produtos
+App -> DB : abre transação e trava o estoque dos itens
+
+alt produto inexistente
+  App --> API : não encontrado
+  API --> Ator : 404
+else produto indisponível ou saldo insuficiente
+  App --> API : regra violada
+  API --> Ator : 409 (PRODUTO_INDISPONIVEL ou ESTOQUE_INSUFICIENTE)
+else itens válidos
+  App -> DB : baixa o estoque e grava movimento de saída
+  App -> DB : grava pedido (AGUARDANDO_PAGAMENTO) e itens
+  App -> DB : grava auditoria e fecha a transação
+  App --> API : pedido criado
+  API --> Ator : 201 (pedidoId, status, total)
+end
+
+== Solicitar pagamento ==
+
+Ator -> API : POST /pagamentos (pedidoId)
+API -> App : solicitarPagamento(pedidoId)
+App -> DB : confere se o pedido está AGUARDANDO_PAGAMENTO
+App -> DB : grava pagamento PENDENTE
+App -> GW : solicitar(pagamento)
+
+alt gateway aprova
+  GW --> App : APROVADO + idTransacao
+  App -> DB : pagamento APROVADO, pedido PAGO
+  App -> DB : credita pontos (se há cliente com consentimento)
+  App -> DB : grava auditoria
+  API --> Ator : 200 (pagamento APROVADO, pedido PAGO)
+else gateway recusa
+  GW --> App : RECUSADO + mensagem
+  App -> DB : pagamento RECUSADO, pedido PAGAMENTO_RECUSADO
+  App -> DB : devolve o estoque e grava auditoria
+  API --> Ator : 200 (pagamento RECUSADO)
+else gateway fora do ar ou timeout
+  GW --> App : erro
+  App -> DB : pagamento ERRO (pedido segue AGUARDANDO_PAGAMENTO)
+  API --> Ator : 503 (GATEWAY_INDISPONIVEL)
+end
+@enduml

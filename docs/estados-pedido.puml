@@ -1,0 +1,34 @@
+@startuml
+hide empty description
+skinparam shadowing false
+skinparam dpi 150
+skinparam ArrowColor #444444
+skinparam state {
+  BackgroundColor White
+  BorderColor #444444
+}
+
+[*] --> AGUARDANDO_PAGAMENTO : pedido criado
+
+AGUARDANDO_PAGAMENTO --> PAGO : pagamento aprovado
+AGUARDANDO_PAGAMENTO --> PAGAMENTO_RECUSADO : pagamento recusado
+AGUARDANDO_PAGAMENTO --> CANCELADO : cancelamento
+
+PAGO --> EM_PREPARO : cozinha inicia o preparo
+PAGO --> CANCELADO : cancelamento
+
+EM_PREPARO --> PRONTO : cozinha conclui
+EM_PREPARO --> CANCELADO : cancelamento\n(atendente ou gerente)
+
+PRONTO --> ENTREGUE : atendente entrega
+
+PAGAMENTO_RECUSADO --> [*]
+CANCELADO --> [*]
+ENTREGUE --> [*]
+
+note right of CANCELADO
+  Cliente: até o início do preparo.
+  Atendente e gerente: até ficar pronto.
+  Devolve o estoque e gera auditoria.
+end note
+@enduml
