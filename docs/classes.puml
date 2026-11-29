@@ -1,0 +1,211 @@
+@startuml
+set namespaceSeparator none
+hide empty members
+skinparam linetype ortho
+skinparam nodesep 40
+skinparam ranksep 50
+skinparam shadowing false
+skinparam dpi 150
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #444444
+skinparam class {
+  BackgroundColor White
+  BorderColor #444444
+}
+skinparam enum {
+  BackgroundColor #F4F4F4
+  BorderColor #444444
+}
+skinparam interface {
+  BackgroundColor White
+  BorderColor #444444
+}
+
+package "domain.model" {
+  class Unidade {
+    id
+    nome
+    cidade
+    uf
+    tipoCozinha
+    ativa
+  }
+
+  class Usuario {
+    id
+    nome
+    email
+    senhaHash
+    perfil
+    ativo
+  }
+
+  class Cliente {
+    telefone
+    dataNascimento
+  }
+
+  class Consentimento {
+    finalidade
+    aceito
+    versaoTermo
+    registradoEm
+    estaAtivo()
+  }
+
+  class ContaFidelidade {
+    saldoPontos
+    creditar(pontos)
+  }
+
+  class MovimentoPontos {
+    tipo
+    pontos
+    criadoEm
+  }
+
+  class Produto {
+    id
+    nome
+    descricao
+    preco
+    categoria
+    sazonal
+    inicioVenda
+    fimVenda
+    ativo
+    estaNaEpoca(data)
+  }
+
+  class Estoque {
+    quantidade
+    versao
+    temSaldo(qtd)
+    baixar(qtd)
+    devolver(qtd)
+  }
+
+  class MovimentoEstoque {
+    tipo
+    quantidade
+    criadoEm
+  }
+
+  class Pedido {
+    id
+    canalPedido
+    status
+    formaPagamento
+    total
+    criadoEm
+    atualizadoEm
+    adicionarItem(produto, qtd)
+    calcularTotal()
+    marcarComoPago()
+    recusarPagamento()
+    avancarStatus(novo)
+    cancelar()
+  }
+
+  class ItemPedido {
+    quantidade
+    precoUnitario
+    subtotal()
+  }
+
+  class Pagamento {
+    formaPagamento
+    status
+    valor
+    idTransacaoExterna
+    mensagem
+    criadoEm
+  }
+
+  class LogAuditoria {
+    acao
+    entidade
+    entidadeId
+    detalhes
+    criadoEm
+  }
+}
+
+package "domain.enums" {
+  enum Perfil {
+    CLIENTE
+    ATENDENTE
+    COZINHA
+    GERENTE
+    ADMIN
+  }
+  enum CanalPedido {
+    APP
+    TOTEM
+    BALCAO
+    PICKUP
+    WEB
+  }
+  enum StatusPedido {
+    AGUARDANDO_PAGAMENTO
+    PAGO
+    EM_PREPARO
+    PRONTO
+    ENTREGUE
+    CANCELADO
+    PAGAMENTO_RECUSADO
+  }
+  enum StatusPagamento {
+    PENDENTE
+    APROVADO
+    RECUSADO
+    ERRO
+  }
+  enum TipoMovimento {
+    ENTRADA
+    SAIDA
+    AJUSTE
+  }
+}
+
+package "domain.gateway" {
+  interface PagamentoGateway {
+    solicitar(pagamento) : RespostaGateway
+  }
+  class RespostaGateway {
+    status
+    idTransacao
+    mensagem
+  }
+}
+
+package "infrastructure.payment" {
+  class PagamentoMockGateway
+}
+
+Unidade "1" -- "0..*" Usuario
+Unidade "1" -- "0..*" Estoque
+Unidade "1" -- "0..*" Pedido
+Produto "1" -- "0..*" Estoque
+Estoque "1" -- "0..*" MovimentoEstoque
+Usuario "1" -- "0..1" Cliente
+Cliente "1" -- "0..*" Consentimento
+Cliente "1" -- "0..1" ContaFidelidade
+Cliente "1" -- "0..*" MovimentoPontos
+Cliente "0..1" -- "0..*" Pedido
+Pedido "1" *-- "1..*" ItemPedido
+Produto "1" -- "0..*" ItemPedido
+Pedido "1" -- "0..*" Pagamento
+Pedido "0..1" -- "0..*" MovimentoEstoque
+Pedido "0..1" -- "0..*" MovimentoPontos
+Usuario "0..1" -- "0..*" LogAuditoria
+
+Pedido ..> StatusPedido
+Pedido ..> CanalPedido
+Pagamento ..> StatusPagamento
+Usuario ..> Perfil
+MovimentoEstoque ..> TipoMovimento
+
+PagamentoGateway ..> RespostaGateway
+PagamentoMockGateway ..|> PagamentoGateway
+@enduml
