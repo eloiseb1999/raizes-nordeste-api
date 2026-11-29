@@ -86,3 +86,43 @@ Saídas: CANCELADO (até PRONTO) e PAGAMENTO_RECUSADO (a partir de AGUARDANDO_PA
 
 - RF24 (P) Promoções e campanhas, descritas como regra.
 - RF25 (P) Relatórios de vendas por unidade e produtos mais vendidos.
+
+## Requisitos não funcionais
+
+### Segurança
+
+- RNF01 (I) Senhas guardadas com hash BCrypt, nunca em texto puro.
+- RNF02 (I) Autenticação por token JWT com tempo de expiração.
+- RNF03 (I) Autorização por perfil em cada endpoint, com 401 sem token e 403 sem permissão.
+- RNF04 (I) Respostas sem dados sensíveis: nenhum hash de senha, e dados do cliente só para quem precisa.
+
+### LGPD
+
+- RNF05 (I) Coletar só o necessário. Data de nascimento e telefone são opcionais.
+- RNF06 (I) Consentimento registrado com finalidade, versão do termo e data, e revogável.
+- RNF07 (P) Anonimização dos dados do cliente quando ele pedir a exclusão, preservando os pedidos para fins fiscais.
+- RNF08 (P) Retenção: dados pessoais de contas inativas apagados ou anonimizados após prazo definido.
+
+### Rastreabilidade
+
+- RNF09 (I) Ações sensíveis registradas com usuário, ação, entidade e data.
+
+### Integração de pagamento
+
+- RNF10 (I) O pagamento fica atrás de uma interface, para trocar o mock por um gateway real sem mexer no resto.
+- RNF11 (I) Falha ou timeout do gateway não derruba o pedido: ele continua em AGUARDANDO_PAGAMENTO e o erro é devolvido de forma padronizada.
+- RNF12 (P) Idempotência no pagamento por chave enviada pelo cliente, para não cobrar duas vezes em caso de repetição.
+
+### Desempenho e disponibilidade
+
+- RNF13 (I) Listagens paginadas e índices nas consultas mais usadas (pedidos por unidade, canal e status).
+- RNF14 (I) Criação de pedido e baixa de estoque em uma única transação, com proteção contra venda simultânea do último item.
+- RNF15 (P) Para o horário de pico: várias instâncias da API atrás de um balanceador, cache do cardápio e fila para eventos como pontos e auditoria.
+- RNF16 (P) Disponibilidade: banco com réplica e backup automático.
+
+### Qualidade e manutenção
+
+- RNF17 (I) Erros em um único formato JSON, com status code coerente.
+- RNF18 (I) Documentação OpenAPI/Swagger gerada a partir do código.
+- RNF19 (I) Código em camadas (domain, application, infrastructure, api).
+- RNF20 (I) Execução reproduzível: banco no Docker, migrations versionadas e README passo a passo.
