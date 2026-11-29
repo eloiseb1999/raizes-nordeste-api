@@ -1,0 +1,161 @@
+@startuml
+hide circle
+skinparam shadowing false
+skinparam dpi 150
+skinparam linetype ortho
+skinparam ArrowColor #444444
+skinparam entity {
+  BackgroundColor White
+  BorderColor #444444
+}
+
+entity unidade {
+  * id : bigint <<PK>>
+  --
+  * nome : varchar(100)
+  * cidade : varchar(80)
+  * uf : char(2)
+  * tipo_cozinha : varchar(10)
+  * ativa : boolean
+}
+
+entity usuario {
+  * id : bigint <<PK>>
+  --
+  unidade_id : bigint <<FK>>
+  * nome : varchar(100)
+  * email : varchar(120) <<UK>>
+  * senha_hash : varchar(100)
+  * perfil : varchar(15)
+  * ativo : boolean
+}
+
+entity cliente {
+  * usuario_id : bigint <<PK,FK>>
+  --
+  telefone : varchar(20)
+  data_nascimento : date
+}
+
+entity consentimento {
+  * id : bigint <<PK>>
+  --
+  * cliente_id : bigint <<FK>>
+  * finalidade : varchar(40)
+  * aceito : boolean
+  * versao_termo : varchar(10)
+  * registrado_em : timestamp
+}
+
+entity conta_fidelidade {
+  * cliente_id : bigint <<PK,FK>>
+  --
+  * saldo_pontos : int
+}
+
+entity movimento_pontos {
+  * id : bigint <<PK>>
+  --
+  * cliente_id : bigint <<FK>>
+  pedido_id : bigint <<FK>>
+  * tipo : varchar(10)
+  * pontos : int
+  * criado_em : timestamp
+}
+
+entity produto {
+  * id : bigint <<PK>>
+  --
+  * nome : varchar(100)
+  descricao : varchar(255)
+  * preco : numeric(10,2)
+  * categoria : varchar(30)
+  * sazonal : boolean
+  inicio_venda : date
+  fim_venda : date
+  * ativo : boolean
+}
+
+entity estoque {
+  * unidade_id : bigint <<PK,FK>>
+  * produto_id : bigint <<PK,FK>>
+  --
+  * quantidade : int
+  * versao : int
+}
+
+entity movimento_estoque {
+  * id : bigint <<PK>>
+  --
+  * unidade_id : bigint <<FK>>
+  * produto_id : bigint <<FK>>
+  pedido_id : bigint <<FK>>
+  usuario_id : bigint <<FK>>
+  * tipo : varchar(10)
+  * quantidade : int
+  * criado_em : timestamp
+}
+
+entity pedido {
+  * id : bigint <<PK>>
+  --
+  cliente_id : bigint <<FK>>
+  * unidade_id : bigint <<FK>>
+  * canal_pedido : varchar(10)
+  * status : varchar(25)
+  * forma_pagamento : varchar(20)
+  * total : numeric(10,2)
+  * criado_em : timestamp
+  * atualizado_em : timestamp
+}
+
+entity item_pedido {
+  * id : bigint <<PK>>
+  --
+  * pedido_id : bigint <<FK>>
+  * produto_id : bigint <<FK>>
+  * quantidade : int
+  * preco_unitario : numeric(10,2)
+}
+
+entity pagamento {
+  * id : bigint <<PK>>
+  --
+  * pedido_id : bigint <<FK>>
+  * forma_pagamento : varchar(20)
+  * status : varchar(10)
+  * valor : numeric(10,2)
+  id_transacao_externa : varchar(60)
+  mensagem : varchar(255)
+  * criado_em : timestamp
+}
+
+entity log_auditoria {
+  * id : bigint <<PK>>
+  --
+  usuario_id : bigint <<FK>>
+  * acao : varchar(40)
+  * entidade : varchar(30)
+  * entidade_id : bigint
+  detalhes : varchar(500)
+  * criado_em : timestamp
+}
+
+unidade ||--o{ usuario
+usuario ||--o| cliente
+cliente ||--o{ consentimento
+cliente ||--o| conta_fidelidade
+cliente ||--o{ movimento_pontos
+cliente |o--o{ pedido
+unidade ||--o{ pedido
+unidade ||--o{ estoque
+produto ||--o{ estoque
+estoque ||--o{ movimento_estoque
+pedido ||--|{ item_pedido
+produto ||--o{ item_pedido
+pedido ||--o{ pagamento
+pedido |o--o{ movimento_estoque
+pedido |o--o{ movimento_pontos
+usuario |o--o{ movimento_estoque
+usuario |o--o{ log_auditoria
+@enduml

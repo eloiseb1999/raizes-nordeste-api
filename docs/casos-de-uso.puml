@@ -1,0 +1,64 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor White
+  BorderColor #444444
+}
+skinparam actor {
+  BorderColor #444444
+}
+skinparam ArrowColor #444444
+skinparam dpi 150
+
+actor "Cliente\n(App / Web / Totem)" as cliente
+actor "Atendente\n(Balcão)" as atendente
+actor "Cozinha" as cozinha
+actor "Gerente / Admin" as gerente
+actor "Gateway de\nPagamento" as gateway <<sistema externo>>
+
+rectangle "Raízes do Nordeste API" {
+  usecase "Cadastrar-se" as UC01
+  usecase "Fazer login" as UC02
+  usecase "Consultar cardápio\nda unidade" as UC03
+  usecase "Realizar pedido" as UC04
+  usecase "Acompanhar pedido" as UC05
+  usecase "Cancelar pedido" as UC06
+  usecase "Gerenciar consentimento" as UC07
+  usecase "Consultar pontos" as UC08
+  usecase "Atualizar status\ndo preparo" as UC09
+  usecase "Marcar pedido\ncomo entregue" as UC10
+  usecase "Gerenciar produtos\ne unidades" as UC11
+  usecase "Movimentar estoque" as UC12
+  usecase "Consultar pedidos\npor canal" as UC13
+  usecase "Consultar auditoria" as UC14
+  usecase "Validar estoque" as UC15
+  usecase "Solicitar pagamento" as UC16
+}
+
+cliente --> UC01
+cliente --> UC02
+cliente --> UC03
+cliente --> UC04
+cliente --> UC05
+cliente --> UC06
+cliente --> UC07
+cliente --> UC08
+
+atendente --> UC04
+atendente --> UC06
+atendente --> UC10
+
+cozinha --> UC09
+
+gerente --> UC11
+gerente --> UC12
+gerente --> UC13
+gerente --> UC14
+gerente --> UC06
+
+UC04 ..> UC15 : <<include>>
+UC04 ..> UC16 : <<include>>
+UC16 --> gateway
+@enduml
