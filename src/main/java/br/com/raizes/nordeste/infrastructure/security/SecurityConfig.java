@@ -12,7 +12,7 @@ public class SecurityConfig {
 
     @Bean
     SecurityFilterChain filtros(HttpSecurity http) {
-        // API sem sessão nem cookie: a autenticação vai por token, então CSRF não se aplica
+        // API sem sessão nem cookie, a autenticação vai por token, então CSRF não se aplica
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
