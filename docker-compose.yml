@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:17
+    container_name: raizes-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "127.0.0.1:${DB_PORT}:5432"
+    volumes:
+      - raizes-dados:/var/lib/postgresql/data
+
+volumes:
+  raizes-dados:
